@@ -1,0 +1,48 @@
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:17-alpine
+    container_name: order-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: order_database
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: NovMike23
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - consumer-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # pgAdmin (опционально, для удобства)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: order-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - consumer-network
+    depends_on:
+      - postgres
+
+networks:
+  consumer-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  pgadmin-data:
